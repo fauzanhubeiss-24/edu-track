@@ -13,14 +13,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'admin' => \App\Http\Middleware\AdminMiddleware::class, // nama middleware untuk role admin
         ]);
 
-        $middleware->redirectUsersTo('/beranda');
-        $middleware->redirectGuestsTo('/login');
+        $middleware->redirectGuestsTo('/login'); // jika belum login, arahkan ke halaman login
     })
-    ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
-        );
-    })->create();
+    ->withExceptions(function (Exceptions $exceptions): void { // Mengatur penanganan error Laravel
+    $exceptions->shouldRenderJsonWhen( // Menentukan error ditampilkan dalam format JSON
+        fn (Request $request) => $request->is('api/*') || $request->expectsJson(), // Mengecek URL API atau request yang meminta JSON
+    );
+    })->create(); // Membuat konfigurasi aplikasi Laravel

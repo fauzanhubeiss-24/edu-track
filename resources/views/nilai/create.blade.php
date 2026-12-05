@@ -1,161 +1,112 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 @push('styles')@include('partials.dashboard-style')@endpush
 @section('content')
 <div class="app-shell">
     @include('partials.sidebar')
     <main class="main">
-        @include('partials.topbar',['title'=>'Tambah Data Nilai','subtitle'=>'Isi data nilai baru.'])
+        @include('partials.topbar',['title'=>'Input Nilai Kelas','subtitle'=>'Pilih kelas, mapel, semester, dan jenis penilaian.'])
         <div class="content-card">
             <div class="section-head">
-                <h2>
-                    Form Data Nilai
-                </h2>
-                <a href="{{ route('nilai.index') }}" class="btn btn-secondary">
-                    Kembali
-                </a>
+                <h2>Form Input Nilai</h2>
+                <a href="{{ route('nilai.index') }}" class="btn btn-secondary">Kembali</a>
             </div>
             <div class="section-body">
-                <form action="{{ route('nilai.store') }}" method="POST">
-                    @csrf
+                <form action="{{ route('nilai.create') }}" method="GET" style="margin-bottom:20px;">
                     <div class="form-grid">
                         <div class="form-group">
-                            <label>
-                                Siswa
-                            </label>
-                            <select name="siswa_id" class="form-control" required>
-                                <option value="">
-                                    Pilih Siswa
-                                </option>
-                                @foreach($siswas as $s)
-                                <option value="{{ $s->id }}" {{ old('siswa_id')==$s->id?'selected':'' }}>
-                                    {{ $s->nama }}
+                            <label>Kelas</label>
+                            <select name="kelas_id" class="form-control" required>
+                                <option value="">Pilih Kelas</option>
+                                @foreach($kelas as $k)
+                                <option value="{{ $k->id }}" {{ (string)$kelasId === (string)$k->id ? 'selected' : '' }}>
+                                    {{ $k->nama_kelas }} - {{ $k->tingkat }} {{ $k->jurusan }}
                                 </option>
                                 @endforeach
                             </select>
-                            @error('siswa_id')
-                            <div class="error">
-                                {{ $message }}
-                            </div>
-                            @enderror
                         </div>
                         <div class="form-group">
-                            <label>
-                                Mata Pelajaran
-                            </label>
+                            <label>Mata Pelajaran</label>
                             <select name="mata_pelajaran_id" class="form-control" required>
-                                <option value="">
-                                    Pilih Mapel
-                                </option>
+                                <option value="">Pilih Mapel</option>
                                 @foreach($mapels as $m)
-                                <option value="{{ $m->id }}" {{ old('mata_pelajaran_id')==$m->id?'selected':'' }}>
-                                    {{ $m->nama_mapel }}
-                                </option>
+                                <option value="{{ $m->id }}" {{ (string)$mapelId === (string)$m->id ? 'selected' : '' }}>{{ $m->nama_mapel }}</option>
                                 @endforeach
                             </select>
-                            @error('mata_pelajaran_id')
-                            <div class="error">
-                                {{ $message }}
-                            </div>
-                            @enderror
                         </div>
                         <div class="form-group">
-                            <label>
-                                Semester
-                            </label>
-                            <input type="text" name="semester" class="form-control" value="{{ old('semester') }}" required>
-                            @error('semester')
-                            <div class="error">
-                                {{ $message }}
-                            </div>
-                            @enderror
+                            <label>Semester</label>
+                            <input type="text" name="semester" class="form-control" value="{{ $semester }}" placeholder="Contoh: Ganjil 2026" required>
                         </div>
                         <div class="form-group">
-                            <label>
-                                Nilai Tugas
-                            </label>
-                            <input type="number" step="0.01" min="0" max="100" name="nilai_tugas" id="nilai_tugas" class="form-control" value="{{ old('nilai_tugas') }}" required>
-                            @error('nilai_tugas')
-                            <div class="error">
-                                {{ $message }}
-                            </div>
-                            @enderror
-                        </div>
-                        <div class="form-group">
-                            <label>
-                                Nilai UTS
-                            </label>
-                            <input type="number" step="0.01" min="0" max="100" name="nilai_uts" id="nilai_uts" class="form-control" value="{{ old('nilai_uts') }}" required>
-                            @error('nilai_uts')
-                            <div class="error">
-                                {{ $message }}
-                            </div>
-                            @enderror
-                        </div>
-                        <div class="form-group">
-                            <label>
-                                Nilai UAS
-                            </label>
-                            <input type="number" step="0.01" min="0" max="100" name="nilai_uas" id="nilai_uas" class="form-control" value="{{ old('nilai_uas') }}" required>
-                            @error('nilai_uas')
-                            <div class="error">
-                                {{ $message }}
-                            </div>
-                            @enderror
-                        </div>
-                        <div class="form-group">
-                            <label>
-                                Nilai Akhir
-                            </label>
-                            <input type="number" step="0.01" min="0" max="100" name="nilai_akhir" id="nilai_akhir" class="form-control" value="{{ old('nilai_akhir') }}" readonly required>
-                            @error('nilai_akhir')
-                            <div class="error">
-                                {{ $message }}
-                            </div>
-                            @enderror
+                            <label>Jenis Penilaian</label>
+                            <select name="jenis_penilaian" class="form-control" required>
+                                <option value="">Pilih Jenis</option>
+                                <option value="tugas" {{ $jenis=='tugas'?'selected':'' }}>Tugas</option>
+                                <option value="uts" {{ $jenis=='uts'?'selected':'' }}>UTS</option>
+                                <option value="uas" {{ $jenis=='uas'?'selected':'' }}>UAS</option>
+                            </select>
                         </div>
                     </div>
-                    <div style="margin-top:20px;display:flex;gap:10px;">
-                        <button type="submit" class="btn btn-primary">
-                            Simpan
-                        </button>
-                        <a href="{{ route('nilai.index') }}" class="btn btn-secondary">
-                            Batal
-                        </a>
+                    <div style="margin-top:14px; display:flex; gap:10px;">
+                        <button type="submit" class="btn btn-primary">Tampilkan Siswa</button>
                     </div>
                 </form>
+
+                @if($kelasId && $mapelId && $semester && $jenis)
+                <form action="{{ route('nilai.store') }}" method="POST">
+                    @csrf
+                    <input type="hidden" name="kelas_id" value="{{ $kelasId }}">
+                    <input type="hidden" name="mata_pelajaran_id" value="{{ $mapelId }}">
+                    <input type="hidden" name="semester" value="{{ $semester }}">
+                    <input type="hidden" name="jenis_penilaian" value="{{ $jenis }}">
+
+                    @if($siswas->isEmpty())
+                    <div class="empty">Tidak ada siswa di kelas ini.</div>
+                    @else
+                    <div class="alert alert-success" style="margin-bottom:14px;">
+                        Isi hanya nilai <strong>{{ strtoupper($jenis) }}</strong>. Nilai yang dikosongkan tidak dianggap 0 dan tidak akan menimpa komponen lain.
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nama Siswa</th>
+                                    <th>NIS</th>
+                                    <th>Tugas</th>
+                                    <th>UTS</th>
+                                    <th>UAS</th>
+                                    <th>Input {{ strtoupper($jenis) }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($siswas as $siswa)
+                                @php
+                                    $lama = $nilaiLama->get($siswa->id);
+                                    $nilaiKolom = $lama ? $lama->{'nilai_'.$jenis} : null;
+                                @endphp
+                                <tr>
+                                    <td class="cell-main">{{ $siswa->nama }}</td>
+                                    <td class="cell-muted">{{ $siswa->nis }}</td>
+                                    <td>{{ $lama && $lama->nilai_tugas !== null ? $lama->nilai_tugas : '-' }}</td>
+                                    <td>{{ $lama && $lama->nilai_uts !== null ? $lama->nilai_uts : '-' }}</td>
+                                    <td>{{ $lama && $lama->nilai_uas !== null ? $lama->nilai_uas : '-' }}</td>
+                                    <td>
+                                        <input type="number" step="0.01" min="0" max="100" name="nilai[{{ $siswa->id }}]" class="form-control" value="{{ $nilaiKolom !== null ? $nilaiKolom : '' }}" placeholder="Kosongkan jika belum ada">
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    <div style="margin-top:20px;display:flex;gap:10px;">
+                        <button type="submit" class="btn btn-primary">Simpan Nilai</button>
+                        <a href="{{ route('nilai.index') }}" class="btn btn-secondary">Batal</a>
+                    </div>
+                    @endif
+                </form>
+                @endif
             </div>
         </div>
     </main>
 </div>
 @endsection
-@push('scripts')
-<script>
-(function () {
-    const idNilai = ['nilai_tugas', 'nilai_uts', 'nilai_uas'];
-    const nilaiAkhir = document.getElementById('nilai_akhir');
-
-    function hitungNilaiAkhir() {
-        const nilai = idNilai.map(function (id) {
-            return parseFloat(document.getElementById(id).value);
-        });
-
-        if (nilai.some(function (n) { return isNaN(n); })) {
-            nilaiAkhir.value = '';
-            return;
-        }
-
-        nilaiAkhir.value = ((nilai[0] + nilai[1] + nilai[2]) / 3).toFixed(2).replace(/\.?0+$/, '');
-    }
-
-    idNilai.forEach(function (id) {
-        const input = document.getElementById(id);
-
-        if (input) {
-            input.addEventListener('input', hitungNilaiAkhir);
-        }
-    });
-
-    hitungNilaiAkhir();
-})();
-</script>
-@endpush

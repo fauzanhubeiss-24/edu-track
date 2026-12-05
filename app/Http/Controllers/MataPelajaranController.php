@@ -48,11 +48,11 @@ class MataPelajaranController extends Controller
         return redirect('/mata-pelajaran')->with('success', 'Mata pelajaran berhasil diperbarui.');
     }
 
-    private function generateKode(string $nama, ?int $ignoreId = null): string
+    private function generateKode(string $nama, ?int $ignoreId = null): string // $ignoreId dipakai saat edit agar data sendiri tidak dianggap duplikat
     {
-        $words = preg_split('/\s+/u', trim($nama), -1, PREG_SPLIT_NO_EMPTY);
-        $parts = array_map(fn ($word) => preg_replace('/[^A-Za-z0-9]/', '', $word), $words);
-        $parts = array_values(array_filter($parts, fn ($part) => $part !== ''));
+        $words = preg_split('/\s+/u', trim($nama), -1, PREG_SPLIT_NO_EMPTY); // pisah nama mapel menjadi kata-kata
+        $parts = array_map(fn ($word) => preg_replace('/[^A-Za-z0-9]/', '', $word), $words); // buang karakter selain huruf/angka
+        $parts = array_values(array_filter($parts, fn ($part) => $part !== '')); // hapus hasil kosong dan rapikan index array
 
         if (count($parts) <= 1) {
             $base = strtoupper(substr($parts[0] ?? 'MP', 0, 3));
@@ -61,17 +61,17 @@ class MataPelajaranController extends Controller
         }
 
         if ($base === '') {
-            $base = 'MP';
+            $base = 'MP'; // jika nama tidak menghasilkan huruf/angka, pakai MP
         }
 
         $kode = $base;
         $counter = 2;
         while (MataPelajaran::where('kode_mapel', $kode)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
-            $kode = $base . $counter;
+            $kode = $base . $counter; // jika kode sudah ada, tambah angka: MAT2, MAT3, dst.
             $counter++;
         }
 
-        return $kode;
+        return $kode; // kembalikan kode yang belum dipakai
     }
 
     public function destroy($id)

@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Siswa;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
-class AuthController extends Controller
+class UserController extends Controller
 {
     public function showLogin()
     {
@@ -16,6 +17,27 @@ class AuthController extends Controller
         }
 
         return view('login');
+    }
+
+    public function login(Request $request)
+    {
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required'],
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'password.required' => 'Password wajib diisi.',
+        ]);
+
+        if (Auth::attempt($credentials)) {
+            $request->session()->regenerate();
+            return redirect()->intended(route('beranda'));
+        }
+
+        return back()->withErrors([
+            'email' => 'Email atau password tidak sesuai.',
+        ])->onlyInput('email');
     }
 
     public function showRegister()
@@ -43,10 +65,6 @@ class AuthController extends Controller
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
-        if (strtolower($validated['email']) === 'admin@gmail.com') {
-            return back()->withErrors(['email' => 'Email ini khusus untuk admin.'])->onlyInput('nama', 'email');
-        }
-
         $user = User::create([
             'nama' => $validated['nama'],
             'email' => $validated['email'],
@@ -55,30 +73,7 @@ class AuthController extends Controller
         ]);
 
         Auth::login($user);
-        $request->session()->regenerate();
-
         return redirect()->route('beranda');
-    }
-
-    public function login(Request $request)
-    {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
-        ], [
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
-            'password.required' => 'Password wajib diisi.',
-        ]);
-
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
-            return redirect()->intended(route('beranda'));
-        }
-
-        return back()->withErrors([
-            'email' => 'Email atau password tidak sesuai.',
-        ])->onlyInput('email');
     }
 
     public function logout(Request $request)
@@ -86,7 +81,28 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-
         return redirect()->route('login');
+    }
+
+    public function editProfile()
+    {
+        $user = Auth::user();
+        $siswa = Siswa::with('kelas')->where('user_id', $user->id)->first();
+        return view('profile.edit', compact('user', 'siswa'));
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $user = User::find(Auth::id());
+
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:255'],
+        ], [
+            'nama.required' => 'Nama wajib diisi.',
+        ]);
+
+        $user->update($validated);
+
+        return redirect()->route('profile.edit')->with('success', 'Profil berhasil diperbarui.');
     }
 }

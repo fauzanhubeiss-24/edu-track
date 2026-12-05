@@ -151,7 +151,8 @@
                                         Edit
                                     </a>
                                     <form action="{{ route('laporan.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
-                                        @csrf @method('DELETE')
+                                        @csrf 
+                                        @method('DELETE')
                                         <button class="btn btn-danger btn-sm">
                                             Hapus
                                         </button>

@@ -53,7 +53,16 @@
                             <label>
                                 Jenis Pembinaan
                             </label>
-                            <input type="text" name="jenis_pembinaan" class="form-control" value="{{ old('jenis_pembinaan') }}" required>
+                            <select name="jenis_pembinaan" class="form-control" required>
+                                <option value="">
+                                    Pilih Jenis Pembinaan
+                                </option>
+                                @foreach(['Akademik','Kedisiplinan','Sosial','Kehadiran','Lainnya'] as $jp)
+                                <option value="{{ $jp }}" {{ old('jenis_pembinaan')==$jp?'selected':'' }}>
+                                    {{ $jp }}
+                                </option>
+                                @endforeach
+                            </select>
                             @error('jenis_pembinaan')
                             <div class="error">
                                 {{ $message }}

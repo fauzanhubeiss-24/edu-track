@@ -34,10 +34,18 @@
         margin-top:4px;
         font-weight:500
     }
+    .filter-bar { display:flex; gap:10px; flex-wrap:wrap; padding:0; margin-bottom:16px; align-items:flex-end; }
+    .filter-bar .fg { display:flex; flex-direction:column; gap:4px; }
+    .filter-bar label { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+    .filter-bar .fc { padding:9px 12px; border:1px solid #dfe7f0; border-radius:10px; font:inherit; font-size:13px; color:var(--text); background:#fbfdff; min-width:160px; }
+    .filter-bar .fc:focus { outline:none; border-color:rgba(245,130,22,.55); box-shadow:0 0 0 3px rgba(245,130,22,.1); }
+    .filter-bar .fa { display:flex; gap:8px; align-items:flex-end; }
     @media(max-width:760px) {
         .page-stats {
             grid-template-columns:1fr
         }
+        .filter-bar .fc { min-width:0; width:100%; }
+        .filter-bar .fg { flex:1 1 100%; }
     }
 </style>
 @endpush
@@ -78,6 +86,35 @@
                 </div>
             </div>
         </div>
+        <form method="GET" action="{{ route('pembinaan.index') }}" class="filter-bar">
+            <div class="fg">
+                <label>Cari</label>
+                <input type="text" name="q" class="fc" placeholder="Nama siswa / jenis..." value="{{ request('q') }}">
+            </div>
+            <div class="fg">
+                <label>Kelas</label>
+                <select name="kelas_id" class="fc">
+                    <option value="">Semua Kelas</option>
+                    @foreach($kelas as $k)
+                    <option value="{{ $k->id }}" {{ request('kelas_id') == $k->id ? 'selected' : '' }}>{{ $k->nama_kelas }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="fg">
+                <label>Urutkan</label>
+                <select name="sort" class="fc">
+                    <option value="">Terbaru</option>
+                    <option value="nama_az" {{ request('sort') == 'nama_az' ? 'selected' : '' }}>Nama A-Z</option>
+                    <option value="nama_za" {{ request('sort') == 'nama_za' ? 'selected' : '' }}>Nama Z-A</option>
+                    <option value="kelas" {{ request('sort') == 'kelas' ? 'selected' : '' }}>Per Kelas</option>
+                </select>
+            </div>
+            <div class="fa">
+                <button type="submit" class="btn btn-primary btn-sm">Terapkan</button>
+                <a href="{{ route('pembinaan.index') }}" class="btn btn-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+
         <div class="content-card">
             <div class="section-head">
                 <div>

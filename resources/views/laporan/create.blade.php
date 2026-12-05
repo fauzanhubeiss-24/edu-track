@@ -1,5 +1,7 @@
 @extends('layouts.app')
-@push('styles')@include('partials.dashboard-style')@endpush
+@push('styles')
+@include('partials.dashboard-style') 
+@endpush
 @section('content')
 <div class="app-shell">
     @include('partials.sidebar')

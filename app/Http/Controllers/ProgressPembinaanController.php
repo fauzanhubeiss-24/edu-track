@@ -2,16 +2,63 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Kelas;
 use App\Models\PembinaanSiswa;
 use App\Models\ProgressPembinaan;
 use Illuminate\Http\Request;
 
 class ProgressPembinaanController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $progresses = ProgressPembinaan::with('pembinaan.siswa.kelas')->latest()->get();
-        return view('progress-pembinaan.index', compact('progresses'));
+        $query = ProgressPembinaan::with('pembinaan.siswa.kelas');
+
+        // Pencarian nama siswa / indikator / status
+        if ($request->q != '') {
+            $kata = $request->q;
+            $query->where(function ($q) use ($kata) {
+                $q->where('indikator_sikap', 'like', '%' . $kata . '%')
+                    ->orWhere('status_perubahan', 'like', '%' . $kata . '%')
+                    ->orWhereHas('pembinaan.siswa', function ($q2) use ($kata) {
+                        $q2->where('nama', 'like', '%' . $kata . '%');
+                    });
+            });
+        }
+
+        // Filter per kelas
+        if ($request->kelas_id != '') {
+            $kelasId = $request->kelas_id;
+            $query->whereHas('pembinaan.siswa', function ($q) use ($kelasId) {
+                $q->where('kelas_id', $kelasId);
+            });
+        }
+
+        // Sorting
+        if ($request->sort == 'nama_az') {
+            $query->leftJoin('pembinaan_siswas', 'progress_pembinaans.pembinaan_id', '=', 'pembinaan_siswas.id')
+                ->leftJoin('siswas', 'pembinaan_siswas.siswa_id', '=', 'siswas.id')
+                ->select('progress_pembinaans.*')
+                ->orderBy('siswas.nama', 'asc');
+        } elseif ($request->sort == 'nama_za') {
+            $query->leftJoin('pembinaan_siswas', 'progress_pembinaans.pembinaan_id', '=', 'pembinaan_siswas.id')
+                ->leftJoin('siswas', 'pembinaan_siswas.siswa_id', '=', 'siswas.id')
+                ->select('progress_pembinaans.*')
+                ->orderBy('siswas.nama', 'desc');
+        } elseif ($request->sort == 'kelas') {
+            $query->leftJoin('pembinaan_siswas', 'progress_pembinaans.pembinaan_id', '=', 'pembinaan_siswas.id')
+                ->leftJoin('siswas', 'pembinaan_siswas.siswa_id', '=', 'siswas.id')
+                ->leftJoin('kelas', 'siswas.kelas_id', '=', 'kelas.id')
+                ->select('progress_pembinaans.*')
+                ->orderBy('kelas.nama_kelas', 'asc')
+                ->orderBy('siswas.nama', 'asc');
+        } else {
+            $query->latest();
+        }
+
+        $progresses = $query->get();
+        $kelas = Kelas::orderBy('nama_kelas')->get();
+
+        return view('progress-pembinaan.index', compact('progresses', 'kelas'));
     }
 
     public function show($id)
@@ -40,7 +87,7 @@ class ProgressPembinaanController extends Controller
         ]);
 
         ProgressPembinaan::create($request->all());
-        return redirect('/progres-pembinaan')->with('success', 'Progres pembinaan berhasil ditambahkan.');
+        return redirect('/progres-pembinaan')->with('success', 'Progres pembinaan berhasil ditambahkan.'); 
     }
 
     public function edit($id)

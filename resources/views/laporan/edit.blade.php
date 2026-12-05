@@ -16,7 +16,8 @@
             </div>
             <div class="section-body">
                 <form action="{{ route('laporan.update',$laporan->id) }}" method="POST">
-                    @csrf @method('PUT')
+                    @csrf 
+                    @method('PUT')
                     <div class="form-grid">
                         <div class="form-group">
                             <label>

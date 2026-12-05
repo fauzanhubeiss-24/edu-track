@@ -9,10 +9,53 @@ use Illuminate\Support\Facades\Auth;
 
 class PembinaanSiswaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $pembinaans = PembinaanSiswa::with(['siswa.kelas', 'user'])->latest()->get();
-        return view('pembinaan.index', compact('pembinaans'));
+        $query = PembinaanSiswa::with(['siswa.kelas', 'user']);
+
+        // Pencarian nama siswa / jenis pembinaan
+        if ($request->q != '') {
+            $kata = $request->q;
+            $query->where(function ($q) use ($kata) {
+                $q->where('jenis_pembinaan', 'like', '%' . $kata . '%')
+                    ->orWhere('status_pembinaan', 'like', '%' . $kata . '%')
+                    ->orWhereHas('siswa', function ($q2) use ($kata) {
+                        $q2->where('nama', 'like', '%' . $kata . '%');
+                    });
+            });
+        }
+
+        // Filter per kelas
+        if ($request->kelas_id != '') {
+            $kelasId = $request->kelas_id;
+            $query->whereHas('siswa', function ($q) use ($kelasId) {
+                $q->where('kelas_id', $kelasId);
+            });
+        }
+
+        // Sorting
+        if ($request->sort == 'nama_az') {
+            $query->leftJoin('siswas', 'pembinaan_siswas.siswa_id', '=', 'siswas.id')
+                ->select('pembinaan_siswas.*')
+                ->orderBy('siswas.nama', 'asc');
+        } elseif ($request->sort == 'nama_za') {
+            $query->leftJoin('siswas', 'pembinaan_siswas.siswa_id', '=', 'siswas.id')
+                ->select('pembinaan_siswas.*')
+                ->orderBy('siswas.nama', 'desc');
+        } elseif ($request->sort == 'kelas') {
+            $query->leftJoin('siswas', 'pembinaan_siswas.siswa_id', '=', 'siswas.id')
+                ->leftJoin('kelas', 'siswas.kelas_id', '=', 'kelas.id')
+                ->select('pembinaan_siswas.*')
+                ->orderBy('kelas.nama_kelas', 'asc')
+                ->orderBy('siswas.nama', 'asc');
+        } else {
+            $query->latest();
+        }
+
+        $pembinaans = $query->get();
+        $kelas = Kelas::orderBy('nama_kelas')->get();
+
+        return view('pembinaan.index', compact('pembinaans', 'kelas'));
     }
 
     public function create()
